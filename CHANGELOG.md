@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.1
+
+- 每日自动发布：检测到新提交。
+
+### English
+
+- Daily automated release.
+
 ## 1.0.0
 
 首个公开发布版本。
