@@ -1,0 +1,120 @@
+name: Daily Release
+
+on:
+  schedule:
+    - cron: '0 1 * * *'   # UTC 01:00 = 北京时间 09:00，每天一次
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: Check for changes since last release
+        id: check
+        shell: bash
+        run: |
+          git fetch --tags --force
+          LAST=$(git describe --tags --abbrev=0 2>/dev/null || true)
+          if [ -z "$LAST" ]; then
+            CHANGED=true
+          else
+            COUNT=$(git rev-list --count "$LAST"..HEAD)
+            if [ "$COUNT" -gt 0 ]; then CHANGED=true; else CHANGED=false; fi
+          fi
+          echo "last=$LAST" >> "$GITHUB_OUTPUT"
+          echo "changed=$CHANGED" >> "$GITHUB_OUTPUT"
+          echo "last tag: '$LAST' changed: $CHANGED"
+
+      - name: Compute next version
+        id: ver
+        if: steps.check.outputs.changed == 'true'
+        shell: bash
+        run: |
+          LAST="${{ steps.check.outputs.last }}"
+          if [ -z "$LAST" ]; then
+            V="1.0.0"
+          else
+            V="${LAST#v}"
+            V=$(echo "$V" | awk -F. '{ $3 = $3 + 1; printf "%s.%s.%s", $1, $2, $3 }')
+          fi
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+          echo "next version: $V"
+
+      - name: Bump version numbers
+        if: steps.check.outputs.changed == 'true'
+        shell: bash
+        env:
+          V: ${{ steps.ver.outputs.version }}
+        run: |
+          sed -i "s#<Version>[^<]*</Version>#<Version>${V}</Version>#" HostPermission.csproj
+          sed -i "s#public const string Version = \"[^\"]*\";#public const string Version = \"${V}\";#" src/Plugin.cs
+          sed -i "s#\"version_number\": \"[^\"]*\"#\"version_number\": \"${V}\"#" manifest.json
+          python3 - "$V" <<'PY'
+          import sys
+          v = sys.argv[1]
+          p = 'CHANGELOG.md'
+          s = open(p, encoding='utf-8').read()
+          entry = f"## {v}\n\n- 每日自动发布：检测到新提交。\n\n### English\n\n- Daily automated release.\n\n"
+          s = s.replace('# Changelog\n\n', '# Changelog\n\n' + entry, 1)
+          open(p, 'w', encoding='utf-8').write(s)
+          PY
+
+      - name: Setup .NET
+        if: steps.check.outputs.changed == 'true'
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Build
+        if: steps.check.outputs.changed == 'true'
+        run: dotnet build HostPermission.csproj -c Release -p:OfficialRelease=true
+
+      - name: Package
+        if: steps.check.outputs.changed == 'true'
+        shell: bash
+        env:
+          V: ${{ steps.ver.outputs.version }}
+        run: |
+          mkdir -p pkg/plugins
+          cp manifest.json README.md CHANGELOG.md icon.png pkg/
+          cp bin/Release/HostPermission.dll pkg/plugins/
+          cd pkg
+          zip -r "../PermissionManager-${V}.zip" .
+
+      - name: Commit and tag
+        if: steps.check.outputs.changed == 'true'
+        shell: bash
+        env:
+          V: ${{ steps.ver.outputs.version }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "release: PermissionManager ${V}"
+          git tag "v${V}"
+          git push origin HEAD:main
+          git push origin "v${V}"
+
+      - name: Create GitHub release
+        if: steps.check.outputs.changed == 'true'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          V: ${{ steps.ver.outputs.version }}
+        run: |
+          gh release create "v${V}" "PermissionManager-${V}.zip" \
+            --title "PermissionManager ${V}" \
+            --notes "自动发布：检测到新提交（${V}）。"

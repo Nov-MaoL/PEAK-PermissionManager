@@ -26,7 +26,7 @@ namespace HostPermission
     public sealed class Plugin : BaseUnityPlugin, IOnEventCallback, IInRoomCallbacks, IMatchmakingCallbacks
     {
         public const string Guid = "com.meow.hostpermission";
-        public const string Name = "Host Permission";
+        public const string Name = "PermissionManager";
         public const string Version = "1.0.0";
 
         internal static Plugin Instance = null!;

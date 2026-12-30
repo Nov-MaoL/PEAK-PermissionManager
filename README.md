@@ -1,8 +1,8 @@
-# Host Permission
+# PermissionManager
 
 房主端权限管理模组；客户端也装时还能开「伪房主」兜底。
 
-GitHub: <https://github.com/Nov-MaoL/PEAK-HostPermission>
+GitHub: <https://github.com/Nov-MaoL/PEAK-PermissionManager>
 
 房主按 **F10** 打开窗口，给房间里的玩家授予/撤销管理权限。被授权者可以有三种方式用上房主权限：
 

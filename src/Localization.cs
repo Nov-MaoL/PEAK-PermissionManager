@@ -17,9 +17,9 @@ namespace HostPermission
             {
                 ["win.title"] = new[]
                 {
-                    "Host Permission - 房主权限管理",
-                    "Host Permission - 房主權限管理",
-                    "Host Permission - Host Permissions",
+                    "PermissionManager - 房主权限管理",
+                    "PermissionManager - 房主權限管理",
+                    "PermissionManager - Host Permissions",
                 },
                 ["win.not_in_room"] = new[] { "未进入房间。", "未進入房間。", "Not in a room." },
                 ["win.host_only"] = new[]
