@@ -1,0 +1,9 @@
+{
+  "name": "HostPermission",
+  "version_number": "1.0.0",
+  "website_url": "https://github.com/Nov-MaoL/PEAK-HostPermission",
+  "description": "仅房主安装的权限管理：授予玩家管理权限后，其发出的房主专属指令由房主代执行。 | Host-only permission manager: grant players admin rights, host relays their host-only RPCs.",
+  "dependencies": [
+    "BepInEx-BepInExPack_PEAK-5.4.75301"
+  ]
+}
