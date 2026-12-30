@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.2
+
+- 触发键默认改为 **P**；窗口底部新增「修改触发键」，点一下按下任意键即可改（Esc 取消），也支持鼠标键
+- 触发键仍可在配置文件 `MenuKey` 里填写任意按键名
+
+### English
+
+- Default trigger key is now **P**; added a "Change trigger key" button to the window to bind any key (or mouse button).
+
 ## 1.0.1
 
 - 每日自动发布：检测到新提交。
