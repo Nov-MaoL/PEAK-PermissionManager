@@ -19,9 +19,38 @@ namespace HostPermission
         private static GUIStyle? _windowStyle, _labelStyle, _toggleStyle, _buttonStyle;
         private static Texture2D? _bgTexture;
 
+        private static bool _waitingForKey;
+        internal static bool WaitingForKey => _waitingForKey;
+
         internal static void Toggle() => IsOpen = !IsOpen;
 
-        internal static void Close() => IsOpen = false;
+        internal static void Close() { IsOpen = false; _waitingForKey = false; }
+
+        private static void CaptureKey()
+        {
+            if (!_waitingForKey) return;
+            Event e = Event.current;
+            if (e == null) return;
+            if (e.type == EventType.KeyDown && e.keyCode != KeyCode.None)
+            {
+                if (e.keyCode == KeyCode.Escape) { _waitingForKey = false; e.Use(); return; }
+                SetMenuKey(e.keyCode);
+                e.Use();
+            }
+            else if (e.type == EventType.MouseDown && e.button >= 0 && e.button <= 6)
+            {
+                SetMenuKey(KeyCode.Mouse0 + e.button);
+                e.Use();
+            }
+        }
+
+        private static void SetMenuKey(KeyCode k)
+        {
+            _waitingForKey = false;
+            Plugin.MenuKey.Value = k;
+            Plugin.Instance.Config.Save();
+            Plugin.Log.LogInfo($"[hostpermission] 触发键已改为 {k}。");
+        }
 
         private static Texture2D MakeTexture(Color c)
         {
@@ -65,6 +94,7 @@ namespace HostPermission
         {
             if (!IsOpen) return;
             EnsureStyles();
+            CaptureKey();
             _window = GUILayout.Window(0x484F5354, _window, DrawWindow, Loc.T("win.title"), _windowStyle);
         }
 
@@ -126,7 +156,13 @@ namespace HostPermission
                 }
 
                 GUILayout.Space(4);
+                GUILayout.BeginHorizontal();
                 GUILayout.Label(Loc.F("win.close", Plugin.MenuKey.Value), _labelStyle);
+                if (_waitingForKey)
+                    GUILayout.Label(Loc.T("win.waiting_key"), _labelStyle);
+                else if (GUILayout.Button(Loc.T("btn.rebind_key"), _buttonStyle, GUILayout.Width(170)))
+                    _waitingForKey = true;
+                GUILayout.EndHorizontal();
             }
             catch (Exception ex)
             {

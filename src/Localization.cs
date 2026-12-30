@@ -48,6 +48,8 @@ namespace HostPermission
                 },
                 ["btn.admin"] = new[] { "管理员", "管理員", "Admin" },
                 ["btn.clear"] = new[] { "清除", "清除", "Clear" },
+                ["btn.rebind_key"] = new[] { "修改触发键", "修改觸發鍵", "Change trigger key" },
+                ["win.waiting_key"] = new[] { "按下任意键…（Esc 取消）", "按下任意鍵…（Esc 取消）", "Press any key... (Esc cancels)" },
                 ["perm.Teleport"] = new[] { "传送", "傳送", "Teleport" },
                 ["perm.Status"] = new[] { "状态", "狀態", "Status" },
                 ["perm.ItemSpawn"] = new[] { "物品生成", "物品生成", "Item spawn" },

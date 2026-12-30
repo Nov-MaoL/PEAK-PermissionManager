@@ -46,7 +46,7 @@ namespace HostPermission
             Log = Logger;
 
             Enabled = Config.Bind("General", "Enabled", true, "启用房主权限代执行（仅房主生效）。");
-            MenuKey = Config.Bind("General", "MenuKey", KeyCode.F10, "打开/关闭权限管理窗口的按键。");
+            MenuKey = Config.Bind("General", "MenuKey", KeyCode.P, "打开/关闭权限管理窗口的按键（任意 KeyCode 名，如 P、F10、Mouse4；也可在窗口里改）。");
             Language = Config.Bind("General", "Language", "auto", "界面语言：auto / zh-CN / zh-TW / en");
             ClientUsePseudoHost = Config.Bind("PseudoHost", "ClientUse", true,
                 "客户端开关：本机是否启用伪房主（还需要房主给该玩家授予「伪房主」权限）。");
@@ -83,7 +83,7 @@ namespace HostPermission
 
             try
             {
-                if (Input.GetKeyDown(MenuKey.Value))
+                if (!PermissionWindow.WaitingForKey && Input.GetKeyDown(MenuKey.Value))
                     PermissionWindow.Toggle();
             }
             catch (Exception ex)

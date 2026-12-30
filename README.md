@@ -4,7 +4,7 @@
 
 GitHub: <https://github.com/Nov-MaoL/PEAK-PermissionManager>
 
-房主按 **F10** 打开窗口，给房间里的玩家授予/撤销管理权限。被授权者可以有三种方式用上房主权限：
+房主按 **P**（可在窗口里点「修改触发键」改成任意键）打开窗口，给房间里的玩家授予/撤销管理权限。被授权者可以有三种方式用上房主权限：
 
 1. **直接发房主专属 RPC 的模组**（WarpPlayerRPC / RPC_ApplyStatusesFromFloatArray 等）——房主端拦截并代播
 2. **自制握手协议的模组**——房主端伪造握手成功并接管请求：
@@ -20,7 +20,7 @@ GitHub: <https://github.com/Nov-MaoL/PEAK-PermissionManager>
 
 ## 权限（逐玩家细化）
 
-房主按 F10，对每个玩家单独勾选：
+房主按 P，对每个玩家单独勾选：
 
 | 权限 | 管什么 |
 |---|---|
@@ -30,7 +30,7 @@ GitHub: <https://github.com/Nov-MaoL/PEAK-PermissionManager>
 | 踢房 Kick | RPC_GetKicked、AntiCheatContinuum 的 DetectionReport 等 |
 | 伪房主 PseudoHost | 客户端把本机 IsMasterClient 伪装为 true（仅已握手客户端可见该项） |
 
-- 「管理员」= 给该玩家 `Teleport | Status | ItemSpawn | Kick | PseudoHost` 全开；管理员玩家可在**自己的 F10 窗口**里管理其他玩家的权限（经房主校验后生效）
+- 「管理员」= 给该玩家 `Teleport | Status | ItemSpawn | Kick | PseudoHost` 全开；管理员玩家可在**自己的窗口**里管理其他玩家的权限（经房主校验后生效）
 - 「清除」= 重置为默认（物品生成）
 - 未配置的玩家默认 **物品生成** 放行，其余默认禁止
 - 移除的旧项：复活 Revive、生物生成 MobSpawn（没装本模组的端拦不住，已从 UI 移除，枚举位保留兼容旧名单）
