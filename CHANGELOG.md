@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.3
+
+- 结束游戏（RPCEndGame）拦截参考 SummitWatchCN.CursorFix 的结算守卫：除房主与管理员外，正常结算也放行（发起角色在结算点/山顶/传送门/最后进度点、迷你局、天底 inNadir），不再误伤正常结算；「全员阵亡」不作为放行条件
+
+### English
+
+- RPCEndGame guard now matches SummitWatchCN.CursorFix: allow legitimate settlement (settlement point / mini run / inNadir) in addition to host and admins; all-dead is not a pass condition.
+
 ## 1.0.2
 
 - 触发键默认改为 **P**；窗口底部新增「修改触发键」，点一下按下任意键即可改（Esc 取消），也支持鼠标键

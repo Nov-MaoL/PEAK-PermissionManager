@@ -4,7 +4,7 @@
     <TargetFramework>netstandard2.1</TargetFramework>
     <AssemblyName>HostPermission</AssemblyName>
     <RootNamespace>HostPermission</RootNamespace>
-    <Version>1.0.2</Version>
+    <Version>1.0.3</Version>
     <BuildTag Condition="'$(OfficialRelease)' != 'true' and '$(BuildTag)' == ''">internal.1</BuildTag>
     <InformationalVersion Condition="'$(BuildTag)' != ''">$(Version)-$(BuildTag)</InformationalVersion>
     <InformationalVersion Condition="'$(BuildTag)' == ''">$(Version)</InformationalVersion>
