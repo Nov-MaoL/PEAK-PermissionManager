@@ -17,11 +17,13 @@ namespace HostPermission
     ///   RPC_PetrifyInstantly（CharacterAfflictions）
     ///     —— 有 PhotonMessageInfo：原版只在受害者本机做 sender 校验
     ///        放行：房主 / 本机 / 角色拥有者自己 / 原版「被吃」情形 / 有 Status 权限者；其余跳过
-    ///   RPCEndGame（Character，private，无 PhotonMessageInfo）
+    ///   RPCEndGame / RPCEndGame_ForceWin（Character，private，无 PhotonMessageInfo）
     ///     —— sender 从 ExecuteRpc 上下文取：
     ///        放行：房主 / 有管理员（All）权限者 / 正常结算（参考 SummitWatchCN.CursorFix.EndGameRpcGuard）：
     ///        发起角色在结算点（山顶/传送门/最后进度点附近）、迷你局、或天底（inNadir）段。
     ///        不把「全员阵亡」当放行条件（恶意玩家可先杀光再发结算）。
+    ///   RPCA_PassOut / RPCA_Zombify（Character，无 PhotonMessageInfo）
+    ///     —— 参考本地 SummitWatchCN.Blacklist 反作弊 watchlist 的同类 RPC：只拦截，不做拉黑/踢人。
     /// </summary>
     internal static class RpcGuards
     {
@@ -91,6 +93,37 @@ namespace HostPermission
             catch (Exception ex)
             {
                 Plugin.Log.LogDebug("[hostpermission] RpcGuards.AllowEndGame: " + ex);
+                return true;
+            }
+        }
+
+        /// <summary>
+        /// SummitWatchCN 反作弊 watchlist 里其它无 PhotonMessageInfo 的 RPC（RPCA_PassOut / RPCA_Zombify）：
+        /// 放行房主 / 本机 / 角色 owner 自己 / 原版「被吃」情形 / 有 Status 权限者，其余跳过。
+        /// 参考本地 SummitWatchCN.Blacklist（但只拦截，不做拉黑/踢人那部分）。
+        /// </summary>
+        internal static bool AllowAntiCheatRpc(Character? character, string rpc)
+        {
+            try
+            {
+                if (!Plugin.Enabled.Value) return true;
+
+                Photon.Realtime.Player? sender = ExecuteRpcRelayPatch.CurrentSender;
+                if (sender == null) return true;
+                if (sender.IsMasterClient || sender.IsLocal) return true;
+
+                PhotonView? view = character?.photonView;
+                if (view != null && view.OwnerActorNr == sender.ActorNumber) return true;
+
+                if (CouldBeEatenBy(sender)) return true;
+                if (PermissionStore.Has(sender, Perm.Status)) return true;
+
+                Plugin.Log.LogInfo($"[hostpermission] 拦截未授权的 {rpc}（目标 {(character != null ? character.name : "?")}），来自 {sender.NickName} ({sender.UserId})");
+                return false;
+            }
+            catch (Exception ex)
+            {
+                Plugin.Log.LogDebug("[hostpermission] RpcGuards.AllowAntiCheatRpc: " + ex);
                 return true;
             }
         }
@@ -210,5 +243,23 @@ namespace HostPermission
     internal static class RpcEndGameGuardPatch
     {
         private static bool Prefix(Character __instance) => RpcGuards.AllowEndGame(__instance);
+    }
+
+    [HarmonyPatch(typeof(Character), "RPCEndGame_ForceWin")]
+    internal static class RpcEndGameForceWinGuardPatch
+    {
+        private static bool Prefix(Character __instance) => RpcGuards.AllowEndGame(__instance);
+    }
+
+    [HarmonyPatch(typeof(Character), "RPCA_PassOut")]
+    internal static class RpcPassOutGuardPatch
+    {
+        private static bool Prefix(Character __instance) => RpcGuards.AllowAntiCheatRpc(__instance, "RPCA_PassOut");
+    }
+
+    [HarmonyPatch(typeof(Character), "RPCA_Zombify")]
+    internal static class RpcZombifyGuardPatch
+    {
+        private static bool Prefix(Character __instance) => RpcGuards.AllowAntiCheatRpc(__instance, "RPCA_Zombify");
     }
 }

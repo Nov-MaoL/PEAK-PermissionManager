@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.4
+
+- 反作弊类 RPC 守卫对齐本地 SummitWatchCN watchlist：补上 RPCA_PassOut / RPCA_Zombify / RPCEndGame_ForceWin 的拦截（房主、角色 owner 自己、被吃情形、有 Status 权限仍放行）；只拦截，不做拉黑/踢人
+
+### English
+
+- Anti-cheat RPC guards aligned with SummitWatchCN watchlist: added RPCA_PassOut / RPCA_Zombify / RPCEndGame_ForceWin; block only (no blacklist/kick).
+
 ## 1.0.3
 
 - 结束游戏（RPCEndGame）拦截参考 SummitWatchCN.CursorFix 的结算守卫：除房主与管理员外，正常结算也放行（发起角色在结算点/山顶/传送门/最后进度点、迷你局、天底 inNadir），不再误伤正常结算；「全员阵亡」不作为放行条件
