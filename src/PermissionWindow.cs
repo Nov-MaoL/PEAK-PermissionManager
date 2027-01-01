@@ -190,9 +190,9 @@ namespace HostPermission
                 GUILayout.Label($"{p.NickName}  ({p.UserId})", _labelStyle, GUILayout.ExpandWidth(true));
                 bool all = cur == Perm.All;
                 if (GUILayout.Button((all ? "✓ " : "") + Loc.T("btn.admin"), _buttonStyle, GUILayout.Width(84)))
-                    ApplySet(p, hostMode, all ? Perm.Default : Perm.All);
+                    ApplySet(p, hostMode, all ? PermissionStore.DefaultPerm : Perm.All);
                 if (GUILayout.Button(Loc.T("btn.clear"), _buttonStyle, GUILayout.Width(64)))
-                    ApplySet(p, hostMode, Perm.Default);
+                    ApplySet(p, hostMode, PermissionStore.DefaultPerm);
                 GUILayout.EndHorizontal();
 
                 GUILayout.BeginHorizontal();

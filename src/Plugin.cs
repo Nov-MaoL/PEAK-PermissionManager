@@ -27,7 +27,7 @@ namespace HostPermission
     {
         public const string Guid = "com.meow.hostpermission";
         public const string Name = "PermissionManager";
-        public const string Version = "1.0.4";
+        public const string Version = "1.0.5";
 
         internal static Plugin Instance = null!;
         internal static ManualLogSource Log = null!;
@@ -35,6 +35,7 @@ namespace HostPermission
         internal static ConfigEntry<bool> Enabled = null!;
         internal static ConfigEntry<KeyCode> MenuKey = null!;
         internal static ConfigEntry<string> Language = null!;
+        internal static ConfigEntry<string> DefaultPermissions = null!;
         internal static ConfigEntry<bool> ClientUsePseudoHost = null!;
 
         private Harmony? _harmony;
@@ -48,11 +49,19 @@ namespace HostPermission
             Enabled = Config.Bind("General", "Enabled", true, "启用房主权限代执行（仅房主生效）。");
             MenuKey = Config.Bind("General", "MenuKey", KeyCode.P, "打开/关闭权限管理窗口的按键（任意 KeyCode 名，如 P、F10、Mouse4；也可在窗口里改）。");
             Language = Config.Bind("General", "Language", "auto", "界面语言：auto / zh-CN / zh-TW / en");
+            DefaultPermissions = Config.Bind("General", "DefaultPermissions", "ItemSpawn",
+                "没有单独配置过的玩家默认拥有的权限（逗号分隔：Teleport,Status,ItemSpawn,Kick,PseudoHost；None = 全关）。");
             ClientUsePseudoHost = Config.Bind("PseudoHost", "ClientUse", true,
                 "客户端开关：本机是否启用伪房主（还需要房主给该玩家授予「伪房主」权限）。");
 
             Loc.Init(Language.Value);
+            PermissionStore.ApplyDefaultFromConfig(DefaultPermissions.Value);
             PermissionStore.Load();
+            DefaultPermissions.SettingChanged += (_, __) =>
+            {
+                PermissionStore.ApplyDefaultFromConfig(DefaultPermissions.Value);
+                PseudoHost.PublishGrant();
+            };
 
             _harmony = new Harmony(Guid);
             _harmony.PatchAll(typeof(Plugin).Assembly);

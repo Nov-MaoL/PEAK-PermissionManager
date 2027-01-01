@@ -35,7 +35,7 @@ namespace HostPermission
     /// <summary>
     /// 授权名单 —— 只存在房主本地，按 SteamID64（Player.UserId）保存，跨房间/重启保留。
     /// 文件格式：每行 `SteamID=Teleport,Status,...`；旧版的纯 SteamID 行按管理员（All）读入。
-    /// 没有出现在文件里的玩家使用 Perm.Default。
+    /// 没有出现在文件里的玩家使用 DefaultPerm。
     /// </summary>
     internal static class PermissionStore
     {
@@ -43,6 +43,34 @@ namespace HostPermission
         {
             Perm.Teleport, Perm.Status, Perm.ItemSpawn, Perm.Kick, Perm.PseudoHost,
         };
+
+        private static Perm _defaultPerm = Perm.ItemSpawn;
+
+        /// <summary>没有单独配置过的玩家默认拥有的权限（由配置文件 DefaultPermissions 决定）。</summary>
+        internal static Perm DefaultPerm => _defaultPerm;
+
+        /// <summary>从配置文本解析默认权限（逗号分隔：Teleport,Status,ItemSpawn,Kick,PseudoHost；None=全关）。</summary>
+        internal static void ApplyDefaultFromConfig(string? text)
+        {
+            Perm flags = Perm.None;
+            string t = (text ?? "").Trim();
+            if (t.Length > 0)
+            {
+                foreach (string part in t.Split(','))
+                {
+                    string name = part.Trim();
+                    if (name.Length == 0) continue;
+                    if (string.Equals(name, "None", StringComparison.OrdinalIgnoreCase)) continue;
+                    if (string.Equals(name, "All", StringComparison.OrdinalIgnoreCase)) { flags |= Perm.All; continue; }
+                    if (Enum.TryParse<Perm>(name, true, out Perm f)) flags |= f & Perm.All;
+                }
+            }
+            if (flags != _defaultPerm)
+            {
+                _defaultPerm = flags;
+                Plugin.Log.LogInfo($"[hostpermission] 默认权限 = {FormatFlags(flags)}。");
+            }
+        }
 
         private static readonly Dictionary<string, Perm> Map = new Dictionary<string, Perm>(StringComparer.Ordinal);
         private static string? _path;
@@ -73,7 +101,7 @@ namespace HostPermission
                     string id = line.Substring(0, eq).Trim();
                     if (id.Length == 0) continue;
                     Perm flags = ParseFlags(line.Substring(eq + 1));
-                    if (flags != Perm.Default) Map[id] = flags;
+                    if (flags != DefaultPerm) Map[id] = flags;
                 }
 
                 Plugin.Log.LogInfo($"[hostpermission] 已载入 {Map.Count} 个授权账号。");
@@ -132,7 +160,7 @@ namespace HostPermission
                 var lines = new List<string>();
                 foreach (var kv in Map)
                 {
-                    if (kv.Value != Perm.Default)
+                    if (kv.Value != DefaultPerm)
                         lines.Add(kv.Key + "=" + FormatFlags(kv.Value));
                 }
                 lines.Sort(StringComparer.Ordinal);
@@ -144,12 +172,12 @@ namespace HostPermission
             }
         }
 
-        /// <summary>该玩家当前生效的权限（未配置 → Perm.Default）。</summary>
+        /// <summary>该玩家当前生效的权限（未配置 → DefaultPerm）。</summary>
         internal static Perm Get(RPlayer? player)
-            => player != null && !string.IsNullOrEmpty(player.UserId) ? Get(player.UserId) : Perm.Default;
+            => player != null && !string.IsNullOrEmpty(player.UserId) ? Get(player.UserId) : DefaultPerm;
 
         internal static Perm Get(string? userId)
-            => !string.IsNullOrEmpty(userId) && Map.TryGetValue(userId!, out Perm f) ? f : Perm.Default;
+            => !string.IsNullOrEmpty(userId) && Map.TryGetValue(userId!, out Perm f) ? f : DefaultPerm;
 
         /// <summary>该玩家是否拥有指定权限（可传单个位或组合位，组合要求全部满足）。</summary>
         internal static bool Has(RPlayer? player, Perm perm)
@@ -166,9 +194,9 @@ namespace HostPermission
         }
 
         /// <summary>是否拥有默认之外的权限。</summary>
-        internal static bool HasElevated(RPlayer? player) => (Get(player) & ~Perm.Default) != Perm.None;
+        internal static bool HasElevated(RPlayer? player) => (Get(player) & ~DefaultPerm) != Perm.None;
 
-        internal static bool HasElevated(string? userId) => (Get(userId) & ~Perm.Default) != Perm.None;
+        internal static bool HasElevated(string? userId) => (Get(userId) & ~DefaultPerm) != Perm.None;
 
         /// <summary>兼容旧调用：是否拥有默认之外的权限。</summary>
         internal static bool IsGranted(RPlayer? player) => HasElevated(player);
@@ -180,7 +208,7 @@ namespace HostPermission
             if (string.IsNullOrEmpty(player.UserId)) return;
             string id = player.UserId;
 
-            if (flags == Perm.Default)
+            if (flags == DefaultPerm)
             {
                 if (!Map.Remove(id)) return;
             }
@@ -192,8 +220,8 @@ namespace HostPermission
 
             Save();
             PseudoHost.PublishGrant();
-            Plugin.Log.LogInfo(flags == Perm.Default
-                ? $"[hostpermission] {player.NickName} ({id}) 权限重置为默认（物品生成+复活）。"
+            Plugin.Log.LogInfo(flags == DefaultPerm
+                ? $"[hostpermission] {player.NickName} ({id}) 权限重置为默认（{FormatFlags(DefaultPerm)}）。"
                 : $"[hostpermission] 设置 {player.NickName} ({id}) 权限 = {FormatFlags(flags)}。");
         }
 
@@ -207,6 +235,6 @@ namespace HostPermission
 
         internal static void Grant(RPlayer player) => Set(player, Perm.All);
 
-        internal static void Revoke(RPlayer player) => Set(player, Perm.Default);
+        internal static void Revoke(RPlayer player) => Set(player, DefaultPerm);
     }
 }

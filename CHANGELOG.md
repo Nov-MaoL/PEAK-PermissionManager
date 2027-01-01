@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.5
+
+- 新增配置项 `General.DefaultPermissions`：可设置「没有单独配置过的玩家」默认拥有的权限（逗号分隔 `Teleport,Status,ItemSpawn,Kick,PseudoHost`，`None` 表示全关；默认 `ItemSpawn`），改动后实时生效
+- 权限窗口的「清除」/ 默认显示、权限快照、`HasElevated` 都跟随该配置
+
+### English
+
+- New config `General.DefaultPermissions`: default permissions for players without an explicit entry (comma separated; `None` = none; default `ItemSpawn`), applied live.
+
 ## 1.0.4
 
 - 反作弊类 RPC 守卫对齐本地 SummitWatchCN watchlist：补上 RPCA_PassOut / RPCA_Zombify / RPCEndGame_ForceWin 的拦截（房主、角色 owner 自己、被吃情形、有 Status 权限仍放行）；只拦截，不做拉黑/踢人

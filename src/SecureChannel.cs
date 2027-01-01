@@ -45,7 +45,7 @@ namespace HostPermission
         private static readonly Dictionary<int, Perm> SnapMasks = new Dictionary<int, Perm>();
         private static readonly HashSet<int> SnapHandshaked = new HashSet<int>();
 
-        internal static Perm GetSnapMask(int actor) => SnapMasks.TryGetValue(actor, out Perm m) ? m : Perm.Default;
+        internal static Perm GetSnapMask(int actor) => SnapMasks.TryGetValue(actor, out Perm m) ? m : PermissionStore.DefaultPerm;
         internal static bool IsSnapHandshaked(int actor) => SnapHandshaked.Contains(actor);
 
         internal static void RequestHello()
