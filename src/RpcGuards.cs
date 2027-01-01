@@ -14,7 +14,6 @@ namespace HostPermission
     /// return false 跳过原方法。
     ///
     ///   RPCA_Die / RPCA_SetDead（Character）
-    ///   RPC_PetrifyInstantly（CharacterAfflictions）
     ///     —— 有 PhotonMessageInfo：原版只在受害者本机做 sender 校验
     ///        放行：房主 / 本机 / 角色拥有者自己 / 原版「被吃」情形 / 有 Status 权限者；其余跳过
     ///   RPCEndGame / RPCEndGame_ForceWin（Character，private，无 PhotonMessageInfo）
@@ -51,7 +50,7 @@ namespace HostPermission
         {
             try
             {
-                if (!Plugin.Enabled.Value) return true;
+                if (!Plugin.Enabled.Value || !Plugin.AntiGrief.Value) return true;
 
                 Photon.Realtime.Player? sender = info.Sender;
                 if (sender == null) return true;
@@ -78,7 +77,7 @@ namespace HostPermission
         {
             try
             {
-                if (!Plugin.Enabled.Value) return true;
+                if (!Plugin.Enabled.Value || !Plugin.AntiGrief.Value) return true;
 
                 Photon.Realtime.Player? sender = ExecuteRpcRelayPatch.CurrentSender;
                 if (sender == null) return true;          // 非 RPC 调用
@@ -106,7 +105,7 @@ namespace HostPermission
         {
             try
             {
-                if (!Plugin.Enabled.Value) return true;
+                if (!Plugin.Enabled.Value || !Plugin.AntiGrief.Value) return true;
 
                 Photon.Realtime.Player? sender = ExecuteRpcRelayPatch.CurrentSender;
                 if (sender == null) return true;
@@ -230,13 +229,6 @@ namespace HostPermission
     {
         private static bool Prefix(Character __instance, PhotonMessageInfo info)
             => RpcGuards.AllowKill(__instance, info, "RPCA_SetDead");
-    }
-
-    [HarmonyPatch(typeof(CharacterAfflictions), "RPC_PetrifyInstantly")]
-    internal static class RpcPetrifyGuardPatch
-    {
-        private static bool Prefix(CharacterAfflictions __instance, PhotonMessageInfo info)
-            => RpcGuards.AllowKill(__instance?.character, info, "RPC_PetrifyInstantly");
     }
 
     [HarmonyPatch(typeof(Character), "RPCEndGame")]

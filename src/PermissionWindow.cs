@@ -14,7 +14,6 @@ namespace HostPermission
 
         private static Rect _window = new Rect(140f, 120f, 900f, 500f);
         private static Vector2 _scroll;
-        private static string _cleanResult = "";
 
         private static GUIStyle? _windowStyle, _labelStyle, _toggleStyle, _buttonStyle;
         private static Texture2D? _bgTexture;
@@ -141,15 +140,9 @@ namespace HostPermission
                     GUILayout.Label(Loc.T("win.hint"), _labelStyle);
                     GUILayout.Space(6);
 
-                    GUILayout.BeginHorizontal();
-                    if (GUILayout.Button(Loc.T("btn.clean_creatures"), _buttonStyle, GUILayout.Width(180)))
-                    {
-                        int removed = CreatureCleanup.CleanAll();
-                        _cleanResult = Loc.F("clean.result", removed);
-                    }
-                    if (_cleanResult.Length > 0)
-                        GUILayout.Label(_cleanResult, _labelStyle);
-                    GUILayout.EndHorizontal();
+                    bool ag = Plugin.AntiGrief.Value;
+                    bool agNext = GUILayout.Toggle(ag, " " + Loc.T("win.anti_grief"), _toggleStyle);
+                    if (agNext != ag) Plugin.AntiGrief.Value = agNext;
                     GUILayout.Space(6);
 
                     DrawPlayerList(true);

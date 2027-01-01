@@ -21,7 +21,7 @@ namespace HostPermission
         ItemSpawn = 1 << 2,
         /// <summary>复活（已从 UI 移除：没装本模组的客户端照样能复活，无法真正限制）。保留位以兼容旧名单。</summary>
         Revive = 1 << 3,
-        /// <summary>生物生成（已从 UI 移除：该限制只对装了本模组的端生效，无法真正限制）。保留位以兼容旧名单。</summary>
+        /// <summary>生物生成相关已移除，仅保留枚举位兼容旧名单文件。</summary>
         MobSpawn = 1 << 4,
         /// <summary>踢人：RPC_GetKicked 等。</summary>
         Kick = 1 << 5,

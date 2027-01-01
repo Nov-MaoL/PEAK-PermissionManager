@@ -55,6 +55,30 @@ namespace HostPermission
             HostAllows = true;
         }
 
+        private static float _nextKickButtonFix;
+
+        /// <summary>
+        /// 原版 KickButton.Update 会把非房主的按钮 SetActive(false)；Unity 对 inactive 物体不再跑 Update，
+        /// 之后就算 PseudoHost 打开（IsHost→true）按钮也不会自己回来。这里定时把被藏掉的 KickButton 重新激活。
+        /// </summary>
+        internal static void Tick()
+        {
+            if (!Active) return;
+            if (UnityEngine.Time.unscaledTime < _nextKickButtonFix) return;
+            _nextKickButtonFix = UnityEngine.Time.unscaledTime + 0.5f;
+            try
+            {
+                Peak.UI.KickButton[] buttons = UnityEngine.Object.FindObjectsByType<Peak.UI.KickButton>(UnityEngine.FindObjectsInactive.Include, UnityEngine.FindObjectsSortMode.None);
+                for (int i = 0; i < buttons.Length; i++)
+                {
+                    Peak.UI.KickButton b = buttons[i];
+                    if (b != null && b.gameObject != null && !b.gameObject.activeSelf)
+                        b.gameObject.SetActive(true);
+                }
+            }
+            catch { }
+        }
+
         /// <summary>
         /// 房主端调用：把授权状态推给已知的 HostPermission 客户端（RSA-OAEP 单播加密），
         /// 不写房间属性——授权名单不对全房间可见。

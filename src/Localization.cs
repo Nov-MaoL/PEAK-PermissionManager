@@ -48,13 +48,13 @@ namespace HostPermission
                 },
                 ["btn.admin"] = new[] { "管理员", "管理員", "Admin" },
                 ["btn.clear"] = new[] { "清除", "清除", "Clear" },
+                ["win.anti_grief"] = new[] { "反炸房", "反炸房", "Anti-grief" },
                 ["btn.rebind_key"] = new[] { "修改触发键", "修改觸發鍵", "Change trigger key" },
                 ["win.waiting_key"] = new[] { "按下任意键…（Esc 取消）", "按下任意鍵…（Esc 取消）", "Press any key... (Esc cancels)" },
                 ["perm.Teleport"] = new[] { "传送", "傳送", "Teleport" },
                 ["perm.Status"] = new[] { "状态", "狀態", "Status" },
                 ["perm.ItemSpawn"] = new[] { "物品生成", "物品生成", "Item spawn" },
                 ["perm.Revive"] = new[] { "复活", "復活", "Revive" },
-                ["perm.MobSpawn"] = new[] { "生物生成", "生物生成", "Mob spawn" },
                 ["perm.Kick"] = new[] { "踢房", "踢房", "Kick" },
                 ["perm.PseudoHost"] = new[] { "伪房主", "偽房主", "Pseudo-host" },
                 ["pseudo.host_allow"] = new[]
@@ -80,18 +80,6 @@ namespace HostPermission
                     "房主未授予伪房主权限",
                     "房主未授予偽房主權限",
                     "Host has not granted pseudo-host",
-                },
-                ["btn.clean_creatures"] = new[]
-                {
-                    "清理模组生物",
-                    "清理模組生物",
-                    "Clean mod creatures",
-                },
-                ["clean.result"] = new[]
-                {
-                    "已删除 {0} 个",
-                    "已刪除 {0} 個",
-                    "Removed {0}",
                 },
             };
 

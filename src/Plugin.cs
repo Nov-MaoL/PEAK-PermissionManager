@@ -27,12 +27,13 @@ namespace HostPermission
     {
         public const string Guid = "com.meow.hostpermission";
         public const string Name = "PermissionManager";
-        public const string Version = "1.0.6";
+        public const string Version = "1.0.7";
 
         internal static Plugin Instance = null!;
         internal static ManualLogSource Log = null!;
 
         internal static ConfigEntry<bool> Enabled = null!;
+        internal static ConfigEntry<bool> AntiGrief = null!;
         internal static ConfigEntry<KeyCode> MenuKey = null!;
         internal static ConfigEntry<string> Language = null!;
         internal static ConfigEntry<bool> DefaultTeleport = null!;
@@ -51,6 +52,7 @@ namespace HostPermission
             Log = Logger;
 
             Enabled = Config.Bind("General", "Enabled", true, "启用房主权限代执行（仅房主生效）。");
+            AntiGrief = Config.Bind("General", "AntiGrief", false, "反炸房：拦截未授权的 RPCEndGame / RPCA_Die / RPCA_SetDead / RPCA_PassOut / RPCA_Zombify 等恶意 RPC（房主端，默认关；不管石化值）。");
             MenuKey = Config.Bind("General", "MenuKey", KeyCode.P, "打开/关闭权限管理窗口的按键（任意 KeyCode 名，如 P、F10、Mouse4；也可在窗口里改）。");
             Language = Config.Bind("General", "Language", "auto", "界面语言：auto / zh-CN / zh-TW / en");
             DefaultTeleport = Config.Bind("DefaultPermissions", "Teleport", false, "没有单独配置过的玩家默认拥有「传送」权限。");
@@ -129,6 +131,12 @@ namespace HostPermission
 
             try { ModHandshakeSpoofs.Tick(); }
             catch (Exception ex) { Log.LogDebug("ModTick: " + ex); }
+
+            try { PseudoHost.Tick(); }
+            catch (Exception ex) { Log.LogDebug("PseudoHostTick: " + ex); }
+
+            try { RpcRevert.Tick(); }
+            catch (Exception ex) { Log.LogDebug("RpcRevertTick: " + ex); }
 
             try { SecureChannel.Tick(); }
             catch (Exception ex) { Log.LogDebug("SecureTick: " + ex); }

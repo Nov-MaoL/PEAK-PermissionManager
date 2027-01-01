@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.0.7
+
+- 新增全局开关「反炸房」（`General.AntiGrief`，默认关；房主窗口内可勾）：开启后拦截未授权的 `RPCEndGame` / `RPCEndGame_ForceWin` / `RPCA_Die` / `RPCA_SetDead` / `RPCA_PassOut` / `RPCA_Zombify`；不管石化值
+- 状态类 RPC 回退重做：未授权 RPC 先生效，0.4 秒后按「当前状态 vs 改前快照」的差值修正，之后每 1.5 秒兜底重发（差值未变不重发），回退成功即停，10 秒超时；石化走绝对值 `RPC_SyncPetrify`
+- 伪房主打开后原版玩家列表的踢人按钮不再被永久隐藏
+- 删除生物相关功能：「清理模组生物」按钮与 `CreatureCleanup`、`SpawnGatePatch`、`MobSpawn` 界面/校验
+- `RpcRevert` 移除 `RPCA_ReviveAtPosition` 的位置回退
+
+### English
+
+- Added global "Anti-grief" toggle (`General.AntiGrief`, default off) gating the anti-cheat RPC guards (petrify excluded).
+- Reworked status revert: snapshot diff, 0.4s default + 1.5s fallback retries, stop on success, 10s timeout; petrify uses absolute sync.
+- Pseudo-host now re-enables the vanilla player-list kick button.
+- Removed creature cleanup / SpawnGate / MobSpawn; removed RPCA_ReviveAtPosition position revert.
+
 ## 1.0.6
 
 - 默认权限配置改成每项一个 true/false（`[DefaultPermissions]` 段：`Teleport`、`Status`、`ItemSpawn`、`Kick`、`PseudoHost`），不再用逗号字符串；改动实时生效
