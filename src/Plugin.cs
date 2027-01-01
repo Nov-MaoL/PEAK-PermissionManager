@@ -27,7 +27,7 @@ namespace HostPermission
     {
         public const string Guid = "com.meow.hostpermission";
         public const string Name = "PermissionManager";
-        public const string Version = "1.0.5";
+        public const string Version = "1.0.6";
 
         internal static Plugin Instance = null!;
         internal static ManualLogSource Log = null!;
@@ -35,7 +35,11 @@ namespace HostPermission
         internal static ConfigEntry<bool> Enabled = null!;
         internal static ConfigEntry<KeyCode> MenuKey = null!;
         internal static ConfigEntry<string> Language = null!;
-        internal static ConfigEntry<string> DefaultPermissions = null!;
+        internal static ConfigEntry<bool> DefaultTeleport = null!;
+        internal static ConfigEntry<bool> DefaultStatus = null!;
+        internal static ConfigEntry<bool> DefaultItemSpawn = null!;
+        internal static ConfigEntry<bool> DefaultKick = null!;
+        internal static ConfigEntry<bool> DefaultPseudoHost = null!;
         internal static ConfigEntry<bool> ClientUsePseudoHost = null!;
 
         private Harmony? _harmony;
@@ -49,19 +53,22 @@ namespace HostPermission
             Enabled = Config.Bind("General", "Enabled", true, "启用房主权限代执行（仅房主生效）。");
             MenuKey = Config.Bind("General", "MenuKey", KeyCode.P, "打开/关闭权限管理窗口的按键（任意 KeyCode 名，如 P、F10、Mouse4；也可在窗口里改）。");
             Language = Config.Bind("General", "Language", "auto", "界面语言：auto / zh-CN / zh-TW / en");
-            DefaultPermissions = Config.Bind("General", "DefaultPermissions", "ItemSpawn",
-                "没有单独配置过的玩家默认拥有的权限（逗号分隔：Teleport,Status,ItemSpawn,Kick,PseudoHost；None = 全关）。");
+            DefaultTeleport = Config.Bind("DefaultPermissions", "Teleport", false, "没有单独配置过的玩家默认拥有「传送」权限。");
+            DefaultStatus = Config.Bind("DefaultPermissions", "Status", false, "没有单独配置过的玩家默认拥有「状态」权限。");
+            DefaultItemSpawn = Config.Bind("DefaultPermissions", "ItemSpawn", true, "没有单独配置过的玩家默认拥有「物品生成」权限。");
+            DefaultKick = Config.Bind("DefaultPermissions", "Kick", false, "没有单独配置过的玩家默认拥有「踢房」权限。");
+            DefaultPseudoHost = Config.Bind("DefaultPermissions", "PseudoHost", false, "没有单独配置过的玩家默认拥有「伪房主」权限。");
             ClientUsePseudoHost = Config.Bind("PseudoHost", "ClientUse", true,
                 "客户端开关：本机是否启用伪房主（还需要房主给该玩家授予「伪房主」权限）。");
 
             Loc.Init(Language.Value);
-            PermissionStore.ApplyDefaultFromConfig(DefaultPermissions.Value);
+            PermissionStore.SetDefault(ComputeDefaultPerm());
             PermissionStore.Load();
-            DefaultPermissions.SettingChanged += (_, __) =>
-            {
-                PermissionStore.ApplyDefaultFromConfig(DefaultPermissions.Value);
-                PseudoHost.PublishGrant();
-            };
+            DefaultTeleport.SettingChanged += (_, __) => OnDefaultPermissionsChanged();
+            DefaultStatus.SettingChanged += (_, __) => OnDefaultPermissionsChanged();
+            DefaultItemSpawn.SettingChanged += (_, __) => OnDefaultPermissionsChanged();
+            DefaultKick.SettingChanged += (_, __) => OnDefaultPermissionsChanged();
+            DefaultPseudoHost.SettingChanged += (_, __) => OnDefaultPermissionsChanged();
 
             _harmony = new Harmony(Guid);
             _harmony.PatchAll(typeof(Plugin).Assembly);
@@ -76,6 +83,23 @@ namespace HostPermission
             }
 
             Log.LogInfo($"{Name} {Version} loaded (menuKey={MenuKey.Value}).");
+        }
+
+        private static Perm ComputeDefaultPerm()
+        {
+            Perm f = Perm.None;
+            if (DefaultTeleport.Value) f |= Perm.Teleport;
+            if (DefaultStatus.Value) f |= Perm.Status;
+            if (DefaultItemSpawn.Value) f |= Perm.ItemSpawn;
+            if (DefaultKick.Value) f |= Perm.Kick;
+            if (DefaultPseudoHost.Value) f |= Perm.PseudoHost;
+            return f;
+        }
+
+        private static void OnDefaultPermissionsChanged()
+        {
+            PermissionStore.SetDefault(ComputeDefaultPerm());
+            PseudoHost.PublishGrant();
         }
 
         private void Update()

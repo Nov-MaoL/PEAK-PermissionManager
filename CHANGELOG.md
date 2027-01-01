@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.6
+
+- 默认权限配置改成每项一个 true/false（`[DefaultPermissions]` 段：`Teleport`、`Status`、`ItemSpawn`、`Kick`、`PseudoHost`），不再用逗号字符串；改动实时生效
+
+### English
+
+- Default permissions are now individual booleans under `[DefaultPermissions]` (Teleport / Status / ItemSpawn / Kick / PseudoHost) instead of a comma-separated string; changes apply live.
+
 ## 1.0.5
 
 - 新增配置项 `General.DefaultPermissions`：可设置「没有单独配置过的玩家」默认拥有的权限（逗号分隔 `Teleport,Status,ItemSpawn,Kick,PseudoHost`，`None` 表示全关；默认 `ItemSpawn`），改动后实时生效

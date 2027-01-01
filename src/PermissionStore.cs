@@ -49,22 +49,10 @@ namespace HostPermission
         /// <summary>没有单独配置过的玩家默认拥有的权限（由配置文件 DefaultPermissions 决定）。</summary>
         internal static Perm DefaultPerm => _defaultPerm;
 
-        /// <summary>从配置文本解析默认权限（逗号分隔：Teleport,Status,ItemSpawn,Kick,PseudoHost；None=全关）。</summary>
-        internal static void ApplyDefaultFromConfig(string? text)
+        /// <summary>设置未配置玩家的默认权限（来自 [DefaultPermissions] 各权限的 true/false 配置）。</summary>
+        internal static void SetDefault(Perm flags)
         {
-            Perm flags = Perm.None;
-            string t = (text ?? "").Trim();
-            if (t.Length > 0)
-            {
-                foreach (string part in t.Split(','))
-                {
-                    string name = part.Trim();
-                    if (name.Length == 0) continue;
-                    if (string.Equals(name, "None", StringComparison.OrdinalIgnoreCase)) continue;
-                    if (string.Equals(name, "All", StringComparison.OrdinalIgnoreCase)) { flags |= Perm.All; continue; }
-                    if (Enum.TryParse<Perm>(name, true, out Perm f)) flags |= f & Perm.All;
-                }
-            }
+            flags &= Perm.All;
             if (flags != _defaultPerm)
             {
                 _defaultPerm = flags;
